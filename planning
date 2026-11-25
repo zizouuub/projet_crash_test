@@ -1,0 +1,31 @@
+Planning de Réalisation (Jusqu'au 12 décembre 2026)
+
+    Semaine 1 (Du 25 nov. au 1er déc.) :
+
+        Tous ensemble : Validation du choix des structures de données en C et conception des structures (struct).
+
+        Membre 1 : Écriture du squelette du programme, du Makefile de base et du module de lecture du CSV.
+
+        Membre 2 : Conception théorique des fonctions de la liste chaînée pour les âges.
+
+        Membre 3 : Conception théorique des structures de l'AVL et des listes imbriquées (véhicules/victimes).
+
+        1er commit sur GitHub obligatoire en fin de semaine.
+
+    Semaine 2 (Du 2 déc. au 8 déc.) :
+
+        Membre 1 : Finalisation du mode YEAR_DATA et du menu interactif associé. Test avec une portion du fichier CSV.
+
+        Membre 2 : Implémentation du mode AGE_DATA (liste chaînée, calcul des âges, filtres et affichage de la pyramide).
+
+        Membre 3 : Implémentation de l'AVL et des listes chaînées imbriquées pour CRASH_DATA.
+
+        2ème commit sur GitHub en milieu/fin de semaine.
+
+    Semaine 3 (Du 9 déc. au 12 déc. - Sprint Final) :
+
+        Intégration : Assemblage des modules de chacun dans le main.c et vérification de la compatibilité globale.
+
+        Tests & Robustesse : Test de non-régression, vérification de l'absence de fuites mémoire (valgrind si possible) et des erreurs de segmentation.
+
+        Documentation & Rendu : Rédaction du rapport PDF (planning, répartition, limitations), finalisation du README.md et dernier push propre sur le dépôt GitHub public avant le samedi 12 décembre 2026 à 23h59.
