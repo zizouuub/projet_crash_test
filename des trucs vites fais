@@ -1,0 +1,50 @@
+//range tout c'est n'importe comment
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
+int choix_du_traitement(void) {
+    char choix[10];
+    int val = -1;
+
+    printf("\n=== CHOIX DU TRAITEMENT ===\n");
+    printf("1. YEAR_DATA\n");
+    printf("2. AGE_DATA\n");
+    printf("3. CRASH_DATA\n");
+    printf("0. Quitter\n");
+    printf("Votre choix : ");
+
+    if (fgets(choix, sizeof(choix), stdin) == NULL) {
+        return 0;
+    }
+
+    choix[strcspn(choix, "\n")] = '\0'; // pour enlever retour a la ligne et fin de mot l'ordi il est con un peu
+
+    if (strcmp(choix, "0") == 0) {
+        return 0;
+    }
+
+    val = atoi(choix);
+    if (val >= 1 && val <= 3) {
+        return val;
+    }
+
+    printf("Choix invalide, recommence.\n");
+    return choix_du_traitement();
+}
+
+int main(void) {
+    int mode = choix_du_traitement();
+    printf("Mode choisi : %d\n", mode);
+    return 0;
+}
+
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
+
+typedef struct {
+    int annee;
+    int nb_accidents;
+    int nb_annees_total;
+    int victimes_par_severite[4];
+} StatsAnnee;
