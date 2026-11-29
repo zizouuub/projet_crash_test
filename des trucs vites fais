@@ -5,7 +5,6 @@
 typedef struct {
     int annee;
     int nb_accidents;
-    int nb_annees_total;
     int victimes_par_severite[4];
 } StatsAnnee;
 
@@ -49,6 +48,13 @@ int recupanne() {
     }
     return tmp;
 }
+void recupdonner(StatsAnnee* case, int annee, FILE* fichier) {
+    if(case == NULL) {
+        exit("5");
+    }
+    case->annee = annee;
+
+}
 
 int main(void) {
     int mode = choix_du_traitement();
@@ -57,7 +63,16 @@ int main(void) {
     if( mode == 1) {
         int anne = 0;
         StatsAnnee stats[20];
-        anne = recupanne();
+        anne = recupanne()-2005;
+
+        FILE *fichier = fopen("cy_crash_tech_small2_shuffled.csv", "r");
+        if (fichier == NULL) {
+            printf("Erreur : impossible d'ouvrir le fichier.\n");
+            return 1;
+        }
+
+
+        fclose(cy_crash_tech_small2_shuffled.csv);
     }
     return 0;
 }
