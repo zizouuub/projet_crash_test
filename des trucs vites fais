@@ -2,7 +2,14 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
-int choix_du_traitement(void) {
+typedef struct {
+    int annee;
+    int nb_accidents;
+    int nb_annees_total;
+    int victimes_par_severite[4];
+} StatsAnnee;
+
+int choix_du_traitement() {
     char choix[10];
     int val = -1;
 
@@ -32,19 +39,25 @@ int choix_du_traitement(void) {
     return choix_du_traitement();
 }
 
+int recupanne() {
+    int tmp = 0;
+    printf("met l'annee\n");
+    scanf("%d", &tmp);
+    if (tmp < 2005 || tmp > 2024) {
+        printf("Choix invalide, recommence.\n");
+        return recupanne();
+    }
+    return tmp;
+}
+
 int main(void) {
     int mode = choix_du_traitement();
     printf("Mode choisi : %d\n", mode);
+
+    if( mode == 1) {
+        int anne = 0;
+        StatsAnnee stats[20];
+        anne = recupanne();
+    }
     return 0;
 }
-
-#include <stdlib.h>
-#include <string.h>
-#include <stdio.h>
-
-typedef struct {
-    int annee;
-    int nb_accidents;
-    int nb_annees_total;
-    int victimes_par_severite[4];
-} StatsAnnee;
