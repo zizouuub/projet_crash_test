@@ -44,7 +44,7 @@ int recupanne() {
 }
 void recupdonner(StatsAnnee* case, int annee, FILE* fichier) {
     if(case == NULL) {
-        exit("5");
+        exit(5);
     }
     case->annee = annee;
 
