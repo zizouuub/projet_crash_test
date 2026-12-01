@@ -42,11 +42,57 @@ int recupanne() {
     }
     return tmp;
 }
-void recupdonner(StatsAnnee* case, int annee, FILE* fichier) {
-    if(case == NULL) {
+void recupdonner(StatsAnnee* casetr, int annee, FILE* fichier) {
+    if(casetr == NULL || fichier == NULL) {
         exit(5);
     }
-    case->annee = annee;
+    casetr->annee = annee;
+    casetr->nb_accidents = 0;
+    char ligne[100]; // <-- MODIFIE (avant : 4096)
+    char champ[32];
+    for (int k = 0; k < 4; k++) {
+        casetr->victimes_par_severite[k] = 0;
+    }
+    rewind(fichier);
 
+    /* la on skip la ligne 1*/
+    if (fgets(ligne, sizeof(ligne), fichier) == NULL) {
+        return;
+    }
+
+    /* La ca commence */
+    while (fgets(ligne, sizeof(ligne), fichier) != NULL) {
+        /* on verif l'annee*/
+        int i = 0;
+        int j = 0;
+        while (ligne[i] != '\0' && ligne[i] != ';' && j < 31) {
+            champ[j++] = ligne[i++];
+        }
+        champ[j] = '\0';
+
+        if (atoi(champ) == annee) {
+            /* on va a la severite  */
+            int col = 0;
+            while (ligne[i] != '\0' && col < 5) {
+                if (ligne[i] == ';') {
+                    col++;
+                }
+                i++;
+            }
+
+            j = 0;
+            while (ligne[i] != '\0' && ligne[i] != ';' && ligne[i] != '\n' && ligne[i] != '\r' && j < 31) {
+                champ[j++] = ligne[i++];
+            }
+            champ[j] = '\0';
+
+            int sev = atoi(champ);
+            if (sev >= 1 && sev <= 4) {
+                casetr->nb_accidents++;
+                casetr->victimes_par_severite[sev - 1]++;
+            }
+        }
+    }
 }
+
 
