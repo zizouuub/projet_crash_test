@@ -4,10 +4,21 @@
 #include <string.h>
 #include <stdio.h>
 
-
-typedef struct AgeNode {
-    uint8_t age;
-   counts[AGE_TYPE_COUNT][AGE_GENDER_COUNT];
-    struct AgeNode *next;
-} AgeNode;
+typedef struct Chainonage {
+    int age;                  //pour le calculer on va faire ca age - anniverssaire
+    int total;                
+    int conducteur;           
+    int passager;            
+    int pieton;              
+    int homme;               
+    int femme;                
+    int autre_genre;       
+    int homme_conducteur;
+    int homme_passager;
+    int homme_pieton;
+    int femme_conducteur;
+    int femme_passager;
+    int femme_pieton;
+    struct Chainonage *suiv;
+} Chainonage;
 
