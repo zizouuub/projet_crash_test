@@ -23,3 +23,14 @@ Chainonage* creer_maillon_age(int age) {
     return new;
 }
 
+//Met a jour les compteurs pour une ligne donnee
+void miseajour(Chainonage *m, int user_type, int genre) {
+    m->total++;
+    if (user_type == 1) {
+        m->conducteur++;
+    } else if (user_type == 2) {
+        m->passager++;
+    } else if (user_type == 3) {
+        m->pieton++;
+    }
+    if (genre == 
