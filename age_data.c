@@ -86,7 +86,6 @@ Chainonage* inserer(Chainonage* tete, int age, int user_type, int gender) {
     miseajour(nouveau, user_type, gender);
     nouveau->suivant = courant->suivant;
     courant->suivant = nouveau;
-
     return tete;
 }
 
