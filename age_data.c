@@ -71,7 +71,7 @@ Chainonage* inserer(Chainonage* tete, int age, int user_type, int gender) {
         miseajour(tete, user_type, gender);
         return tete;
     }
-    MaillonAge *courant = tete;
+    Chainonage *courant = tete;
     while (courant->suivant != NULL && courant->suivant->age < age) {
         courant = courant->suivant;
     }
@@ -79,7 +79,15 @@ Chainonage* inserer(Chainonage* tete, int age, int user_type, int gender) {
         miseajour(courant->suivant, user_type, gender);
         return tete;
     }
+    Chainonage *nouveau = creer_maillon_age(age);
+    if (nouveau == NULL) {
+        return tete;
+    }
+    miseajour(nouveau, user_type, gender);
+    nouveau->suivant = courant->suivant;
+    courant->suivant = nouveau;
 
-
+    return tete;
+}
 
 
