@@ -56,3 +56,30 @@ void miseajour(Chainonage *m, int user_type, int gender) {
     }
 }
 
+// Insere l'age dans la liste triee par age croissant 
+Chainonage* inserer(Chainonage* tete, int age, int user_type, int gender) {
+    if (tete == NULL || age < tete->age) {
+        Chainonage *nouveau = creer_maillon_age(age);
+        if (nouveau == NULL) {
+            return tete;
+        }
+        miseajour(nouveau, user_type, gender);
+        nouveau->suivant = tete;
+        return nouveau;
+    }
+    if (age == tete->age) {
+        miseajour(tete, user_type, gender);
+        return tete;
+    }
+    MaillonAge *courant = tete;
+    while (courant->suivant != NULL && courant->suivant->age < age) {
+        courant = courant->suivant;
+    }
+    if (courant->suivant != NULL && courant->suivant->age == age) {
+        miseajour(courant->suivant, user_type, gender);
+        return tete;
+    }
+
+
+
+
