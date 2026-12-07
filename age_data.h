@@ -22,3 +22,11 @@ typedef struct Chainonage {
     struct Chainonage *suiv;
 } Chainonage;
 
+ChainonAge *creer_maillon_age(int age);
+void mise_a_jour(ChainonAge *m, int user_type, int gender);
+ChainonAge *inserer(ChainonAge *tete, int age, int user_type, int gender);
+int valeur_filtre(ChainonAge *m, int filtre_type, int filtre_genre);
+void afficher_barre(int valeur, int grand_total);
+void afficher_pyramide(ChainonAge *tete, int mode_affichage, int filtre_type, int filtre_genre);
+void liberer_liste_age(ChainonAge *tete);
+void mode_age(FILE *fichier);
