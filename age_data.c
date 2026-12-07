@@ -1,7 +1,6 @@
 #include "age_data.h"
-
-Chainonage* creer_maillon_age(int age) {
-    Chainonage *new = malloc(sizeof(Chainonage));
+ChainonAge *creer_maillon_age(int age) {
+    ChainonAge *new = malloc(sizeof(ChainonAge));
     if (new == NULL) {
         exit(1);
     }
@@ -24,7 +23,7 @@ Chainonage* creer_maillon_age(int age) {
 }
 
 //Met a jour les compteurs pour une ligne donnee
-void miseajour(Chainonage *m, int user_type, int gender) {
+void mise_a_jour(ChainonAge *m, int user_type, int gender) {
     m->total++;
     if (user_type == 1) {
         m->conducteur++;
@@ -57,35 +56,35 @@ void miseajour(Chainonage *m, int user_type, int gender) {
 }
 
 // Insere l'age dans la liste triee par age croissant 
-Chainonage* inserer(Chainonage* tete, int age, int user_type, int gender) {
+ChainonAge *inserer(ChainonAge *tete, int age, int user_type, int gender) {
     if (tete == NULL || age < tete->age) {
-        Chainonage *nouveau = creer_maillon_age(age);
+        ChainonAge *nouveau = creer_maillon_age(age);
         if (nouveau == NULL) {
             return tete;
         }
-        miseajour(nouveau, user_type, gender);
-        nouveau->suivant = tete;
+        mise_a_jour(nouveau, user_type, gender);
+        nouveau->suiv = tete;
         return nouveau;
     }
     if (age == tete->age) {
-        miseajour(tete, user_type, gender);
+        mise_a_jour(tete, user_type, gender);
         return tete;
     }
-    Chainonage *courant = tete;
-    while (courant->suivant != NULL && courant->suivant->age < age) {
-        courant = courant->suivant;
+    ChainonAge *courant = tete;
+    while (courant->suiv != NULL && courant->suiv->age < age) {
+        courant = courant->suiv;
     }
-    if (courant->suivant != NULL && courant->suivant->age == age) {
-        miseajour(courant->suivant, user_type, gender);
+    if (courant->suiv != NULL && courant->suiv->age == age) {
+        mise_a_jour(courant->suiv, user_type, gender);
         return tete;
     }
-    Chainonage *nouveau = creer_maillon_age(age);
+    ChainonAge *nouveau = creer_maillon_age(age);
     if (nouveau == NULL) {
         return tete;
     }
-    miseajour(nouveau, user_type, gender);
-    nouveau->suivant = courant->suivant;
-    courant->suivant = nouveau;
+    mise_a_jour(nouveau, user_type, gender);
+    nouveau->suiv = courant->suiv;
+    courant->suiv = nouveau;
     return tete;
 }
 
