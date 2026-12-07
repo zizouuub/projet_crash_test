@@ -89,4 +89,148 @@ Chainonage* inserer(Chainonage* tete, int age, int user_type, int gender) {
     return tete;
 }
 
+int valeur_filtre(ChainonAge *m, int filtre_type, int filtre_genre) {
+    if (filtre_type == 0 && filtre_genre == 0) {
+        return m->total;
+    }
+    if (filtre_genre == 1) {
+        if (filtre_type == 1){
+            return m->homme_conducteur;
+        }if (filtre_type == 2){
+            return m->homme_passager;
+        }if (filtre_type == 3){
+            return m->homme_pieton;
+        }return m->homme;
+    }
+    if (filtre_genre == 2) {
+        if (filtre_type == 1){
+            return m->femme_conducteur;
+        }if (filtre_type == 2){
+            return m->femme_passager;
+        }if (filtre_type == 3){
+            return m->femme_pieton;
+        }return m->femme;
+    }
+    if (filtre_genre == 3) {
+        return m->autre_genre;
+    }
+    if (filtre_type == 1){
+        return m->conducteur;
+    }if (filtre_type == 2){
+        return m->passager;
+    }if (filtre_type == 3){
+        return m->pieton;
+    }return m->total;
+}
 
+void afficher_barre(int valeur, int grand_total) {
+    float pourcentage = 0.0;
+    int nb_dieses = 0;
+    int i = 0;
+    if (grand_total > 0) {
+        pourcentage = (100.0 * valeur) / grand_total;
+    }
+    nb_dieses = (int)(pourcentage / 2.0 + 0.5);
+    if (nb_dieses > 40) {
+        nb_dieses = 40;
+    }
+    printf(" %0.2f%% ", pourcentage);
+    for (i = 0; i < nb_dieses; i++) {
+        printf("#");
+    }
+    printf("(%d)", valeur);
+}
+
+void afficher_pyramide(ChainonAge *tete, int mode_affichage, int filtre_type, int filtre_genre) {
+    ChainonAge *courant = tete;
+    int grand_total = 0;
+    int val = 0;
+    while (courant != NULL) {
+        grand_total += valeur_filtre(courant, filtre_type, filtre_genre);
+        courant = courant->suiv;
+    }
+    if (grand_total == 0) {
+        printf("\nAucune donnee ne correspond aux filtres choisis.\n");
+        return;
+    }
+    printf("\n PYRAMIDE DES AGES (Total : %d) \n", grand_total);
+    courant = tete;
+    while (courant != NULL) {
+        val = valeur_filtre(courant, filtre_type, filtre_genre);
+        if (val > 0) {
+            if (courant->age < 0) {
+                printf("Age inconnu :");
+            } else {
+                printf("Age %d ans :", courant->age);
+            }
+            afficher_barre(val, grand_total);
+            if (mode_affichage == 1) {
+                printf(" [Conducteur:%d Passager:%d Pieton:%d]",
+                       courant->conducteur, courant->passager, courant->pieton);
+            } else {
+                printf(" [H:%d F:%d Autre:%d]",
+                       courant->homme, courant->femme, courant->autre_genre);
+            }
+            printf("\n");
+        }
+        courant = courant->suiv;
+    }
+}
+
+void liberer_liste_age(ChainonAge *tete) {
+    ChainonAge *courant = tete;
+    ChainonAge *suivant = NULL;
+    while (courant != NULL) {
+        suivant = courant->suiv;
+        free(courant);
+        courant = suivant;
+    }
+}
+
+void mode_age(FILE *fichier) {
+    ChainonAge *liste = NULL;
+    Donnee d;
+    int choix = -1;
+    int filtre_type = 0;
+    int filtre_genre = 0;
+    int mode_affichage = 1;
+    int age = 0;
+    lire_entete(fichier);
+    while (lire_donnee(fichier, &d)) {
+        age = calculer_age(d);
+        if (age >= 0 && age <= 120) {
+            liste = inserer(liste, age, d.type_usager, d.genre);
+        }
+    }
+    do {
+        printf("\n   MODE AGE_DATA   \n");
+        printf("1 : Pyramide par type d'usager\n");
+        printf("2 : Pyramide par genre\n");
+        printf("3 : Pyramide avec filtres (type et genre)\n");
+        printf("0 : Quitter\n");
+        printf("Votre choix : ");
+        choix = lire_entier();
+        if (choix == 0) {
+            return; //est ce qu on met break
+        } else if (choix == 1) {
+            afficher_pyramide(liste, 1, 0, 0);
+        } else if (choix == 2) {
+            afficher_pyramide(liste, 2, 0, 0);
+        } else if (choix == 3) {
+            printf("Type (0=tous, 1=conducteur, 2=passager, 3=pieton) : ");
+            filtre_type = lire_entier();
+            printf("Genre (0=tous, 1=masculin, 2=feminin, 3=autre) : ");
+            filtre_genre = lire_entier();
+            printf("Detail affiche (1=type d'usager, 2=genre) : ");
+            mode_affichage = lire_entier();
+            if (filtre_type < 0 || filtre_type > 3 || filtre_genre < 0 || filtre_genre > 3) {
+                printf("Filtre invalide.\n");
+            } else {
+                afficher_pyramide(liste, mode_affichage, filtre_type, filtre_genre);
+            }
+        } else {
+            printf("Choix invalide.\n");
+        }
+    } while (choix != 0);
+    liberer_liste_age(liste);
+}
