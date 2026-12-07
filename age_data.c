@@ -194,4 +194,42 @@ void mode_age(FILE *fichier) {
     int filtre_genre = 0;
     int mode_affichage = 1;
     int age = 0;
-   
+    lire_entete(fichier);
+    while (lire_donnee(fichier, &d)) {
+        age = calculer_age(d);
+        if (age >= 0 && age <= 120) {
+            liste = inserer(liste, age, d.type_usager, d.genre);
+        }
+    }
+    do {
+        printf("\n   MODE AGE_DATA   \n");
+        printf("1 : Pyramide par type d'usager\n");
+        printf("2 : Pyramide par genre\n");
+        printf("3 : Pyramide avec filtres (type et genre)\n");
+        printf("0 : Quitter\n");
+        printf("Votre choix : ");
+        choix = lire_entier();
+        if (choix == 0) {
+            return; //est ce qu on met break
+        } else if (choix == 1) {
+            afficher_pyramide(liste, 1, 0, 0);
+        } else if (choix == 2) {
+            afficher_pyramide(liste, 2, 0, 0);
+        } else if (choix == 3) {
+            printf("Type (0=tous, 1=conducteur, 2=passager, 3=pieton) : ");
+            filtre_type = lire_entier();
+            printf("Genre (0=tous, 1=masculin, 2=feminin, 3=autre) : ");
+            filtre_genre = lire_entier();
+            printf("Detail affiche (1=type d'usager, 2=genre) : ");
+            mode_affichage = lire_entier();
+            if (filtre_type < 0 || filtre_type > 3 || filtre_genre < 0 || filtre_genre > 3) {
+                printf("Filtre invalide.\n");
+            } else {
+                afficher_pyramide(liste, mode_affichage, filtre_type, filtre_genre);
+            }
+        } else {
+            printf("Choix invalide.\n");
+        }
+    } while (choix != 0);
+    liberer_liste_age(liste);
+} 
