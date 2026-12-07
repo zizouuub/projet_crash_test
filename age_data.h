@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
+#include "donnee.h"
 
 typedef struct chainonAge {
     int age;
