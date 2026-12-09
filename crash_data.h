@@ -1,7 +1,7 @@
-#ifndef ACCIDENT_H
-#define ACCIDENT_H
-#include "donnees.h"
+#ifndef ACCIDENT_H                   // evite que le fichier soit inclus plusieur fois 
+#define ACCIDENT_H                   // cree le fichier accident
+#include "donnees.h"                 //insere le contenu d'un autre fichier 
 void mode_accident(FILE *fichier);
-#endif
+#endif                               // arrete les bloc de condition 
 
 
