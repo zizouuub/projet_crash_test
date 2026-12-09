@@ -2,8 +2,8 @@
 #include <stdlib.h>
 
 int lire_entete(FILE *fichier) {
-    char ligne[512]; //déclare un tableau de 512
-    if (fgets(ligne, 512, fichier) == NULL) { //renvoie NULL s'il n'a rien pu lire
+    char ligne[100]; //déclare un tableau de 100
+    if (fgets(ligne, 100, fichier) == NULL) { //renvoie NULL s'il n'a rien pu lire
         printf("Erreur : fichier vide ou illisible.\n");
         return 0;
     }
@@ -25,7 +25,31 @@ int lire_entier() {
 }
 
 int lire_donnee(FILE *fichier, Donnee *d) {
-    char ligne[512];
+    char ligne[256];
     char vehicule[64];
     int nb_lus = 0;
-//finir la fonction
+    while (fgets(ligne, 256, fichier) != NULL) {
+        if (ligne[0] != '\n' && ligne[0] != '\r' && ligne[0] != '\0') {
+            nb_lus = sscanf(ligne, "%d;%d;%[^;];%d;%d;%d;%d;%d;%d",
+                            &d->annee,
+                            &d->id_accident,
+                            vehicule,
+                            &d->place,
+                            &d->type_usager,
+                            &d->gravite,
+                            &d->genre,
+                            &d->annee_naissance,
+                            &d->motif);
+
+            if (nb_lus == 9) {
+                d->id_vehicule = atoi(vehicule);
+                return 1;
+            } else {
+                printf("Erreur : ligne CSV mal formatee.\n");
+                return 0;
+            }
+        }
+    }
+
+    return 0;
+}
