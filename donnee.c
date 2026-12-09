@@ -18,7 +18,7 @@ int lire_entier() {
         exit(1);
     }
     c = getchar();
-    while ((c != '\n' && c != EOF) {
+    while (c != '\n' && c != EOF) {
         c = getchar();
     }
     return n;
