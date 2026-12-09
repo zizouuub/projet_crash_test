@@ -2,8 +2,8 @@
 #include <stdlib.h>
 
 int lire_entete(FILE *fichier) {
-    char ligne[512];
-    if (fgets(ligne, 512, fichier) == NULL) {
+    char ligne[512]; //déclare un tableau de 512
+    if (fgets(ligne, 512, fichier) == NULL) { //renvoie NULL s'il n'a rien pu lire
         printf("Erreur : fichier vide ou illisible.\n");
         return 0;
     }
@@ -11,10 +11,10 @@ int lire_entete(FILE *fichier) {
 }
 
 int lire_entier() {
-    int n = 0;
-    int c = 0;
+    int n = 0; //recevoir le nombre tapé 
+    int c = 0; //sert à lire les caractères restants sur la ligne
     if (scanf("%d", &n) != 1) {
-        printf("Erreur : vous devez entrer un nombre entier.\n");
+        printf("Erreur\n");
         exit(1);
     }
     while ((c = getchar()) != '\n' && c != EOF) {
