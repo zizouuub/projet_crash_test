@@ -13,11 +13,13 @@ int lire_entete(FILE *fichier) {
 int lire_entier() {
     int n = 0; //recevoir le nombre tapé 
     int c = 0; //sert à lire les caractères restants sur la ligne
-    if (scanf("%d", &n) != 1) {
+    if (scanf("%d", &n) != 1) { // s il ne renvoie pas 1 -> erreur
         printf("Erreur\n");
         exit(1);
     }
-    while ((c = getchar()) != '\n' && c != EOF) {
+    c = getchar();
+    while ((c != '\n' && c != EOF) {
+        c = getchar();
     }
     return n;
 }
