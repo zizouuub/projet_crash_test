@@ -1,36 +1,6 @@
 //range tout c'est n'importe comment
 #include "year_data.h"
 
-int choix_du_traitement() {
-    char choix[10];
-    int val = -1;
-
-    printf("\n=== CHOIX DU TRAITEMENT ===\n");
-    printf("1. YEAR_DATA\n");
-    printf("2. AGE_DATA\n");
-    printf("3. CRASH_DATA\n");
-    printf("0. Quitter\n");
-    printf("Votre choix : ");
-
-    if (fgets(choix, sizeof(choix), stdin) == NULL) {
-        return 0;
-    }
-
-    choix[strcspn(choix, "\n")] = '\0'; // pour enlever retour a la ligne et fin de mot l'ordi il est con un peu
-
-    if (strcmp(choix, "0") == 0) {
-        return 0;
-    }
-
-    val = atoi(choix);
-    if (val >= 1 && val <= 3) {
-        return val;
-    }
-
-    printf("Choix invalide, recommence.\n");
-    return choix_du_traitement();
-}
-
 int recupanne() {
     int tmp = 0;
     printf("met l'annee\n");
@@ -47,7 +17,7 @@ void recupdonner(StatsAnnee* casetr, int annee, FILE* fichier) {
     }
     casetr->annee = annee;
     casetr->nb_accidents = 0;
-    char ligne[100]; // <-- MODIFIE (avant : 4096)
+    char ligne[100]; 
     char champ[32];
     for (int k = 0; k < 4; k++) {
         casetr->victimes_par_severite[k] = 0;
@@ -93,18 +63,25 @@ void recupdonner(StatsAnnee* casetr, int annee, FILE* fichier) {
         }
     }
 }
-int main(void) {
-    int mode = choix_du_traitement();
-    printf("Mode choisi : %d\n", mode);
+int main(int argc, char *argv[]) {
+    //  verife qu'on lance avec 3 truc en parametre
+    if (argc != 3) {
+        printf("Utilisation : %s YEAR_DATA <nom_du_fichier.csv>\n", argv[0]);
+        return 1;
+    }
 
-    if( mode == 1) {
-        int anne = 0;
+    if (strcmp(argv[1], "YEAR_DATA") == 0) {
         StatsAnnee stats[20];
-        anne = recupanne();
+        int anne = recupanne();
+        if (anne == -1) {
+            printf("Erreur de saisie.\n");
+            return 1;
+        }
 
-        FILE *fichier = fopen("cy_crash_tech_small2_shuffled.csv", "r");
+        // la on commmence avec le fichier
+        FILE *fichier = fopen(argv[2], "r");
         if (fichier == NULL) {
-            printf("peut pas ouvrir fichier.\n");
+            printf("peut pas ouvrir fichier : %s\n", argv[2]);
             return 1;
         }
 
@@ -116,6 +93,10 @@ int main(void) {
         }
 
         fclose(fichier);
+    } else {
+        printf("Traitement inconnu : %s\n", argv[1]);
+        return 1;
     }
+
     return 0;
 }
