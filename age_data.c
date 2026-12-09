@@ -233,3 +233,19 @@ void mode_age(FILE *fichier) {
     } while (choix != 0);
     liberer_liste_age(liste);
 } 
+
+
+
+
+int main(void) {
+    FILE *fichier = fopen("cy_crash_tech_big_shuffled.csv", "r");
+    if (fichier == NULL) {
+        printf("Erreur : impossible d'ouvrir le fichier.\n");
+        return 1;
+    }
+
+    mode_age(fichier);
+
+    fclose(fichier);
+    return 0;
+}
