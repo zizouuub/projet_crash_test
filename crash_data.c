@@ -10,7 +10,7 @@ void erreur_crash(const char *message) {
 int maximum(int a, int b) { if (a > b) return a; return b; }
 int minimum(int a, int b) { if (a < b) return a; return b; }
 
-/* Facteur d'equilibre = hauteur droite - hauteur gauche . */
+/* Facteur d'equilibre = hauteur droite - hauteur gauche (CM AVL). */
 Accident *rotation_gauche(Accident *a) {
     Accident *pivot = a->droite;
     int ea = a->equilibre, ep = pivot->equilibre;
@@ -80,7 +80,11 @@ void ajouter_victime(Accident *a, Donnee d, char *id_vehicule) {
     // Chaque ligne du CSV correspond a une nouvelle victime.
     p = malloc(sizeof(Victime));
     if (p == NULL) erreur_crash("allocation victime impossible");
-    p->age = calculer_age(d);
+    if (d.annee_naissance <= 0 || d.annee_naissance > d.annee) {
+        p->age = -1;
+    } else {
+        p->age = d.annee - d.annee_naissance;
+    }
     
     p->genre = d.genre; p->gravite = d.gravite; p->type = d.type_usager;
     p->suivant = v->victimes;
