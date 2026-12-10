@@ -1,7 +1,7 @@
-//securisation à faire 
+#ifndef AGE_DATA_H
+#define AGE_DATA_H
 
 #include <stdlib.h>
-#include <string.h>
 #include <stdio.h>
 #include "donnee.h"
 
@@ -20,7 +20,7 @@ typedef struct chainonAge {
     int femme_conducteur;
     int femme_passager;
     int femme_pieton;
-    struct ChainonAge *suiv;
+    struct chainonAge *suiv;
 } ChainonAge;
 
 ChainonAge *creer_maillon_age(int age);
@@ -31,3 +31,5 @@ void afficher_barre(int valeur, int grand_total);
 void afficher_pyramide(ChainonAge *tete, int mode_affichage, int filtre_type, int filtre_genre);
 void liberer_liste_age(ChainonAge *tete);
 void mode_age(FILE *fichier);
+
+#endif
