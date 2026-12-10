@@ -18,5 +18,5 @@ typedef struct donee{
 int lire_entete(FILE *fichier);
 int lire_entier(void);
 int lire_donnee(FILE *fichier, Donnee *d);
-int calculer_age(Donnee d);
+int calculer_age(Donnee d); // Rajoute pour AGE_DATA
 #endif
