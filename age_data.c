@@ -164,11 +164,15 @@ void afficher_pyramide(ChainonAge *tete, int mode_affichage, int filtre_type, in
             }
             afficher_barre(val, grand_total);
             if (mode_affichage == 1) {
-                printf(" [Conducteur:%d Passager:%d Pieton:%d]",
-                       courant->conducteur, courant->passager, courant->pieton);
+                int c_val = valeur_filtre(courant, 1, filtre_genre);
+                int p_val = valeur_filtre(courant, 2, filtre_genre);
+                int pi_val = valeur_filtre(courant, 3, filtre_genre);
+                printf(" [Conducteur:%d Passager:%d Pieton:%d]", c_val, p_val, pi_val);
             } else {
-                printf(" [H:%d F:%d Autre:%d]",
-                       courant->homme, courant->femme, courant->autre_genre);
+                int h_val = valeur_filtre(courant, filtre_type, 1);
+                int f_val = valeur_filtre(courant, filtre_type, 2);
+                int a_val = valeur_filtre(courant, filtre_type, 3);
+                printf(" [H:%d F:%d Autre:%d]", h_val, f_val, a_val);
             }
             printf("\n");
         }
@@ -210,7 +214,7 @@ void mode_age(FILE *fichier) {
         printf("Votre choix : ");
         choix = lire_entier();
         if (choix == 0) {
-            return; //est ce qu on met break
+            break; //ou return
         } else if (choix == 1) {
             afficher_pyramide(liste, 1, 0, 0);
         } else if (choix == 2) {
@@ -226,6 +230,10 @@ void mode_age(FILE *fichier) {
                 printf("Filtre invalide.\n");
             } else {
                 afficher_pyramide(liste, mode_affichage, filtre_type, filtre_genre);
+            }if (filtre_type < 0 || filtre_type > 3 ||
+                filtre_genre < 0 || filtre_genre > 3 ||
+                (mode_affichage != 1 && mode_affichage != 2)) {
+                printf("Filtre ou mode d'affichage invalide.\n");
             }
         } else {
             printf("Choix invalide.\n");
@@ -237,8 +245,8 @@ void mode_age(FILE *fichier) {
 
 
 
-int main(void) {
-    FILE *fichier = fopen("cy_crash_tech_big_shuffled.csv", "r");
+int main() {
+    FILE *fichier = fopen("cy_crash_tech_small_shuffled.csv", "r");
     if (fichier == NULL) {
         printf("Erreur : impossible d'ouvrir le fichier.\n");
         return 1;
