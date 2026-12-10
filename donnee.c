@@ -53,3 +53,16 @@ int lire_donnee(FILE *fichier, Donnee *d) {
 
     return 0;
 }
+
+/* 
+// Fonction a rajoutee car elle est utilisee dans age_data.c
+// mais elle n'etait pas definie dans donnee.c.
+// Elle permet de calculer l'age de la victime a partir
+// de son annee de naissance et de l'annee de l'accident.
+
+// Age au moment de l accident, -1 si inconnu
+int calculer_age(Donnee d) {
+    if (d.annee_naissance <= 0 || d.annee_naissance > d.annee) return -1;
+    return d.annee - d.annee_naissance;
+}
+*/
