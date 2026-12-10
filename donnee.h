@@ -11,3 +11,9 @@ typedef struct donee{
   int annee_naissance;
   int motif;
 }Donnee;
+
+int lire_entete(FILE *fichier);
+int lire_entier(void);
+int lire_donnee(FILE *fichier, Donnee *d);
+int calculer_age(Donnee d);
+#endif
