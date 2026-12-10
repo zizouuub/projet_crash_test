@@ -1,3 +1,6 @@
+//rajouter la securisation du dossier pour que l'ouverture ne se fait pas en deux fois donc #ifndef DONNEE_H
+// et #define DONNEE_H le faire dans les autres .h aussi
+
 #include <stdio.h>
 
 typedef struct donee{
