@@ -1,28 +1,16 @@
-#include "accident.h"
+#include "crash_data.h"
 #include <stdlib.h>
 
-typedef struct Victime {
-    short age;
-    int genre, gravite, type, motif;
-    struct Victime *suivant;
-} Victime;
-
-typedef struct Vehicule {
-    int id;
-    Victime *victimes;
-    struct Vehicule *suivant;
-} Vehicule;
-
-typedef struct Accident {
-    int annee, id, equilibre;
-    Vehicule *vehicules;
-    struct Accident *gauche, *droite;
-} Accident;
+// Affiche une erreur et arrete le programme.
+void erreur_crash(const char *message) {
+    printf("Erreur : %s\n", message);
+    exit(1);
+}
 
 int maximum(int a, int b) { if (a > b) return a; return b; }
 int minimum(int a, int b) { if (a < b) return a; return b; }
 
-/* Facteur d'equilibre = hauteur droite - hauteur gauche (CM AVL). */
+/* Facteur d'equilibre = hauteur droite - hauteur gauche . */
 Accident *rotation_gauche(Accident *a) {
     Accident *pivot = a->droite;
     int ea = a->equilibre, ep = pivot->equilibre;
@@ -62,41 +50,65 @@ int comparer_cle(int annee, int id, Accident *a) {
     return 1;
 } 
 
-void ajouter_victime(Accident *a, Donnee d) {
+void ajouter_victime(Accident *a, Donnee d, char *id_vehicule) {
+    // On cherche si le vehicule existe deja dans cet accident.
     Vehicule *v = a->vehicules;
     Victime *p;
-    while (v != NULL && v->id != d.id_vehicule) v = v->suivant;
+    int i;
+    while (v != NULL) {
+        i = 0;
+        // On compare les lettres une par une.
+        while (v->id[i] == id_vehicule[i] && v->id[i] != '\0') i++;
+        if (v->id[i] == id_vehicule[i]) break;
+        v = v->suivant;
+    }
     if (v == NULL) {
         v = malloc(sizeof(Vehicule));
-        if (v == NULL) erreur("allocation vehicule impossible");
-        v->id = d.id_vehicule;
+        if (v == NULL) erreur_crash("allocation vehicule impossible");
+        // On copie aussi le caractere de fin de chaine.
+        i = 0;
+        while (id_vehicule[i] != '\0') {
+            v->id[i] = id_vehicule[i];
+            i++;
+        }
+        v->id[i] = '\0';
+        v->motif = d.motif;
         v->victimes = NULL;
         v->suivant = a->vehicules;
         a->vehicules = v;
     }
+    // Chaque ligne du CSV correspond a une nouvelle victime.
     p = malloc(sizeof(Victime));
-    if (p == NULL) erreur("allocation victime impossible");
+    if (p == NULL) erreur_crash("allocation victime impossible");
     p->age = calculer_age(d);
-    p->genre = d.genre; p->gravite = d.gravite; p->type = d.type_usager; p->motif = d.motif;
+    
+    p->genre = d.genre; p->gravite = d.gravite; p->type = d.type_usager;
     p->suivant = v->victimes;
     v->victimes = p;
 } 
 
-Accident *inserer(Accident *a, Donnee d, int *h) {
+Accident *inserer_accident(Accident *a, Donnee d, char *id_vehicule, int *h) {
     int comparaison;
     if (a == NULL) {
-        a = calloc(1, sizeof(Accident));
-        if (a == NULL) erreur("allocation accident impossible");
-        a->annee = d.annee; a->id = d.id_accident;
-        ajouter_victime(a, d);
+        a = malloc(sizeof(Accident));
+        if (a == NULL) erreur_crash("allocation accident impossible");
+        a->annee = d.annee;
+        a->id = d.id_accident;
+        a->equilibre = 0;
+        a->gauche = NULL;
+        a->droite = NULL;
+        a->vehicules = NULL;
+        ajouter_victime(a, d, id_vehicule);
         *h = 1;
         return a;
     } 
   
+    // On descend a gauche ou a droite selon la cle.
     comparaison = comparer_cle(d.annee, d.id_accident, a);
-    if (comparaison < 0) { a->gauche = inserer(a->gauche, d, h); *h = -*h; }
-    else if (comparaison > 0) a->droite = inserer(a->droite, d, h);
-    else { ajouter_victime(a, d); *h = 0; return a; }
+    if (comparaison < 0) { a->gauche = inserer_accident(a->gauche, d, id_vehicule, h); *h = -*h; }
+    else if (comparaison > 0) a->droite = inserer_accident(a->droite, d, id_vehicule, h);
+    else { ajouter_victime(a, d, id_vehicule); *h = 0; return a; }
+    // h indique si la hauteur du sous-arbre a change.
     if (*h != 0) {
         a->equilibre += *h;
         a = equilibrer(a);
@@ -123,11 +135,11 @@ void afficher_accident(Accident *a) {
     if (a == NULL) { printf("Accident introuvable.\n"); return; }
     printf("Accident %d - %08d\n", a->annee, a->id);
     for (v = a->vehicules; v != NULL; v = v->suivant) {
-        printf("Vehicule %d\n", v->id);
+        printf("Vehicule %s | Motif : %d\n", v->id, v->motif);
         for (p = v->victimes; p != NULL; p = p->suivant) {
             if (p->age == -1) printf("  Age inconnu");
             else printf("  Age : %d", p->age);
-            printf(" | Genre : %d | Gravite : %d | Type : %d | Motif : %d\n", p->genre, p->gravite, p->type, p->motif);
+            printf(" | Genre : %d | Gravite : %d | Type : %d\n", p->genre, p->gravite, p->type);
         }
     }
 }
@@ -136,6 +148,7 @@ void liberer_accidents(Accident *a) {
     Vehicule *v, *suivant;
     Victime *p, *q;
     if (a == NULL) return;
+    // On libere les fils avant le noeud, puis ses deux listes.
     liberer_accidents(a->gauche); liberer_accidents(a->droite);
     v = a->vehicules;
     while (v != NULL) {
@@ -147,19 +160,76 @@ void liberer_accidents(Accident *a) {
 }
 
 
+// Lit un entier dans la ligne, jusqu'au separateur demande.
+// On verifie les chiffres pour ne pas accepter une valeur incorrecte.
+int entier_crash(char ligne[], int *i, char fin) {
+    int n = 0, signe = 1;
+    if (ligne[*i] == '-') { signe = -1; (*i)++; }
+    if (ligne[*i] < '0' || ligne[*i] > '9') erreur_crash("entier attendu");
+    while (ligne[*i] >= '0' && ligne[*i] <= '9') {
+        int chiffre = ligne[*i] - '0';
+        // On limite les nombres a 9 chiffres utiles pour eviter un depassement.
+        if (n > 99999999) erreur_crash("entier trop grand");
+        n = n * 10 + chiffre;
+        (*i)++;
+    }
+    if (fin == ';') {
+        if (ligne[*i] != ';') erreur_crash("separateur manquant");
+        (*i)++;
+    } else {
+        if (ligne[*i] == '\r') (*i)++;
+        if (ligne[*i] == '\n') (*i)++;
+        if (ligne[*i] != '\0') erreur_crash("fin de ligne incorrecte");
+    }
+    return signe * n;
+}
+
 void mode_accident(FILE *fichier) {
     Accident *racine = NULL;
     Donnee d;
-    int h, annee, id;
-    while (lire_donnee(fichier, &d)) racine = inserer(racine, d, &h);
+    int h, annee, id, i, j;
+    char ligne[256], id_vehicule[64];
+    // La premiere ligne contient les noms des colonnes.
+    if (fgets(ligne, sizeof(ligne), fichier) == NULL) erreur_crash("fichier vide");
+    while (fgets(ligne, sizeof(ligne), fichier) != NULL) {
+        if (ligne[0] == '\n' || ligne[0] == '\r') continue;
+        i = 0;
+        d.annee = entier_crash(ligne, &i, ';');
+        d.id_accident = entier_crash(ligne, &i, ';');
+        // Le vehicule est une chaine (A01 par exemple), pas un entier.
+        j = 0;
+        while (ligne[i] != ';' && ligne[i] != '\0' && ligne[i] != '\n') {
+            if (j == 63) erreur_crash("identifiant vehicule trop long");
+            id_vehicule[j] = ligne[i];
+            j++; i++;
+        }
+        if (ligne[i] != ';' || j == 0) erreur_crash("vehicule incorrect");
+        id_vehicule[j] = '\0';
+        i++;
+        d.id_vehicule = 0;
+        d.place = entier_crash(ligne, &i, ';');
+        d.type_usager = entier_crash(ligne, &i, ';');
+        d.gravite = entier_crash(ligne, &i, ';');
+        d.genre = entier_crash(ligne, &i, ';');
+        d.annee_naissance = entier_crash(ligne, &i, ';');
+        d.motif = entier_crash(ligne, &i, '\0');
+        if (d.annee < 2005 || d.annee > 2024 || d.id_accident <= 0)
+            erreur_crash("annee ou accident incorrect");
+        racine = inserer_accident(racine, d, id_vehicule, &h);
+    }
+    // On peut rechercher plusieurs accidents sans relire le fichier.
     do {
         printf("\nAnnee (2005-2024), 0 pour quitter : ");
-        annee = lire_entier();
+        if (fgets(ligne, sizeof(ligne), stdin) == NULL) break;
+        i = 0;
+        annee = entier_crash(ligne, &i, '\0');
         if (annee == 0) break;
-        if (annee < 2005 || annee > 2024) erreur("annee incorrecte");
+        if (annee < 2005 || annee > 2024) erreur_crash("annee incorrecte");
         printf("Identifiant de l'accident : ");
-        id = lire_entier();
-        if (id <= 0) erreur("identifiant incorrect");
+        if (fgets(ligne, sizeof(ligne), stdin) == NULL) break;
+        i = 0;
+        id = entier_crash(ligne, &i, '\0');
+        if (id <= 0) erreur_crash("identifiant incorrect");
         afficher_accident(chercher(racine, annee, id));
     } while (annee != 0);
     liberer_accidents(racine);
