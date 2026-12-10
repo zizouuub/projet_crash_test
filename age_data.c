@@ -228,12 +228,12 @@ void mode_age(FILE *fichier) {
             mode_affichage = lire_entier();
             if (filtre_type < 0 || filtre_type > 3 || filtre_genre < 0 || filtre_genre > 3) {
                 printf("Filtre invalide.\n");
+            } if (filtre_type < 0 || filtre_type > 3 || filtre_genre < 0 || filtre_genre > 3) {
+                printf("Filtre invalide.\n");
+            } else if (mode_affichage != 1 && mode_affichage != 2) {
+            printf("Mode d'affichage invalide.\n");
             } else {
-                afficher_pyramide(liste, mode_affichage, filtre_type, filtre_genre);
-            }if (filtre_type < 0 || filtre_type > 3 ||
-                filtre_genre < 0 || filtre_genre > 3 ||
-                (mode_affichage != 1 && mode_affichage != 2)) {
-                printf("Filtre ou mode d'affichage invalide.\n");
+            afficher_pyramide(liste, mode_affichage, filtre_type, filtre_genre);
             }
         } else {
             printf("Choix invalide.\n");
@@ -251,9 +251,7 @@ int main() {
         printf("Erreur : impossible d'ouvrir le fichier.\n");
         return 1;
     }
-
     mode_age(fichier);
-
     fclose(fichier);
     return 0;
 }
