@@ -122,28 +122,11 @@ int valeur_filtre(ChainonAge *m, int filtre_type, int filtre_genre) {
     }return m->total;
 }
 
-void afficher_barre(int valeur, int grand_total) {
-    float pourcentage = 0.0;
-    int nb_dieses = 0;
-    int i = 0;
-    if (grand_total > 0) {
-        pourcentage = (100.0 * valeur) / grand_total;
-    }
-    nb_dieses = (int)(pourcentage / 2.0 + 0.5);
-    if (nb_dieses > 40) {
-        nb_dieses = 40;
-    }
-    printf(" %0.2f%% ", pourcentage);
-    for (i = 0; i < nb_dieses; i++) {
-        printf("#");
-    }
-    printf("(%d)", valeur);
-}
-
 void afficher_pyramide(ChainonAge *tete, int mode_affichage, int filtre_type, int filtre_genre) {
     ChainonAge *courant = tete;
     int grand_total = 0;
     int val = 0;
+    float pourcentage = 0.0;
     while (courant != NULL) {
         grand_total += valeur_filtre(courant, filtre_type, filtre_genre);
         courant = courant->suiv;
@@ -157,12 +140,12 @@ void afficher_pyramide(ChainonAge *tete, int mode_affichage, int filtre_type, in
     while (courant != NULL) {
         val = valeur_filtre(courant, filtre_type, filtre_genre);
         if (val > 0) {
+            pourcentage = (100.0 * val) / grand_total;
             if (courant->age < 0) {
-                printf("Age inconnu :");
+                printf("Age inconnu : %.2f%% (%d)", pourcentage, val);
             } else {
-                printf("Age %d ans :", courant->age);
+                printf("Age %d ans : %0.2f%% (%d)", courant->age, pourcentage, val);
             }
-            afficher_barre(val, grand_total);
             if (mode_affichage == 1) {
                 int c_val = valeur_filtre(courant, 1, filtre_genre);
                 int p_val = valeur_filtre(courant, 2, filtre_genre);
@@ -227,8 +210,6 @@ void mode_age(FILE *fichier) {
             printf("Detail affiche (1=type d'usager, 2=genre) : ");
             mode_affichage = lire_entier();
             if (filtre_type < 0 || filtre_type > 3 || filtre_genre < 0 || filtre_genre > 3) {
-                printf("Filtre invalide.\n");
-            } if (filtre_type < 0 || filtre_type > 3 || filtre_genre < 0 || filtre_genre > 3) {
                 printf("Filtre invalide.\n");
             } else if (mode_affichage != 1 && mode_affichage != 2) {
             printf("Mode d'affichage invalide.\n");
