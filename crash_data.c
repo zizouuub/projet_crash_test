@@ -50,12 +50,16 @@ Accident *equilibrer(Accident *a) {
     return a;
 } 
 
-// Les deux champs forment ensemble la cle de recherche.
+// On compare les cles composees de l'annee et de l'identifiant.
 int comparer_cle(int annee, int id, Accident *a) {
-    if (annee < a->annee || (annee == a->annee && id < a->id)) return -1;
-    if (annee == a->annee && id == a->id) return 0;
-    return 1;
-} 
+    char cle[14];
+    int i = 0;
+    sprintf(cle, "%04d%09d", annee, id);
+    while (cle[i] == a->cle[i] && cle[i] != '\0') i++;
+    if (cle[i] < a->cle[i]) return -1;
+    if (cle[i] > a->cle[i]) return 1;
+    return 0;
+}
 
 void ajouter_victime(Accident *a, Donnee d, char *id_vehicule) {
     // On cherche si le vehicule existe deja dans cet accident.
@@ -112,6 +116,8 @@ Accident *inserer_accident(Accident *a, Donnee d, char *id_vehicule, int *h) {
         if (a == NULL) erreur_crash("allocation accident impossible");
         a->annee = d.annee;
         a->id = d.id_accident;
+        // Quatre chiffres pour l'annee et neuf pour l'identifiant.
+        sprintf(a->cle, "%04d%09d", d.annee, d.id_accident);
         a->equilibre = 0;
         a->gauche = NULL;
         a->droite = NULL;
