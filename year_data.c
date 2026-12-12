@@ -7,7 +7,7 @@ void vide_inutile(void) {
     }
 }
 
-/* Lit une annee entre 2005 et 2024, ou 0 pour quitter (sans recursivite) */
+/* Lit une annee entre 2005 et 2024, ou 0 pour quitter */
 int recupanne(void) {
     int tmp = 0;
     int valide = 1;
