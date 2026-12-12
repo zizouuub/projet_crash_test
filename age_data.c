@@ -1,4 +1,5 @@
 #include "age_data.h"
+
 ChainonAge *creer_maillon_age(int age) {
     ChainonAge *new = malloc(sizeof(ChainonAge));
     if (new == NULL) {
@@ -153,6 +154,7 @@ void afficher_pyramide(ChainonAge *tete, int mode_affichage, int filtre_type, in
         return;
     }
     printf("\n PYRAMIDE DES AGES (Total : %d) \n", grand_total);
+    printf("La valeur entre parentheses indique le nombre de victimes.\n");
     courant = tete;
     while (courant != NULL) {
         val = valeur_filtre(courant, filtre_type, filtre_genre);
@@ -172,7 +174,7 @@ void afficher_pyramide(ChainonAge *tete, int mode_affichage, int filtre_type, in
                 int h_val = valeur_filtre(courant, filtre_type, 1);
                 int f_val = valeur_filtre(courant, filtre_type, 2);
                 int a_val = valeur_filtre(courant, filtre_type, 3);
-                printf(" [H:%d F:%d Autre:%d]", h_val, f_val, a_val);
+                printf(" [Homme:%d Femme:%d Autre:%d]", h_val, f_val, a_val);
             }
             printf("\n");
         }
