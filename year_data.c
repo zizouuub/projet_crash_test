@@ -1,7 +1,7 @@
 #include "year_data.h"
 
 /* Vide le reste de la ligne sur stdin apres un scanf ou une mauvaise saisie */
-static void vide_inutile(void) {
+void vide_inutile(void) {
     int c;
     while ((c = getchar()) != '\n' && c != EOF) {
     }
@@ -31,7 +31,7 @@ int recupanne(void) {
 }
 
 /* Fonction de comparaison pour qsort */
-static int comparer_ids(const void *a, const void *b) {
+int comparer_ids(const void *a, const void *b) {
     int va = *(const int *)a;
     int vb = *(const int *)b;
     if (va < vb) return -1;
@@ -40,7 +40,7 @@ static int comparer_ids(const void *a, const void *b) {
 }
 
 /* Compte le nombre de valeurs distinctes dans un tableau trie */
-static int compter_uniques(int *ids, int n) {
+int compter_uniques(int *ids, int n) {
     if (n <= 0) {
         return 0;
     }
