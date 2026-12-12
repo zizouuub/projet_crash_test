@@ -18,6 +18,7 @@ typedef struct Vehicule {
 
 typedef struct Accident {
     int annee, id, equilibre;
+    char cle[14]; // 13 chiffres et le caractere de fin de chaine.
     Vehicule *vehicules;
     struct Accident *gauche, *droite;
 } Accident;
