@@ -32,19 +32,19 @@ int recupanne(void) {
 
 /* Fonction de comparaison pour qsort */
 static int comparer_ids(const void *a, const void *b) {
-    long long va = *(const long long *)a;
-    long long vb = *(const long long *)b;
+    int va = *(const int *)a;
+    int vb = *(const int *)b;
     if (va < vb) return -1;
     if (va > vb) return 1;
     return 0;
 }
 
 /* Compte le nombre de valeurs distinctes dans un tableau trie */
-static int compter_uniques(long long *ids, int n) {
+static int compter_uniques(int *ids, int n) {
     if (n <= 0) {
         return 0;
     }
-    qsort(ids, (size_t)n, sizeof(long long), comparer_ids);
+    qsort(ids, (size_t)n, sizeof(int), comparer_ids);
 
     int uniques = 1;
     for (int i = 1; i < n; i++) {
@@ -72,7 +72,7 @@ void recupdonner(StatsAnnee *casetr, int annee, FILE *fichier) {
 
     size_t capacite_ids = 1024;
     size_t nb_ids = 0;
-    long long *ids_collisions = malloc(capacite_ids * sizeof(long long));
+    int *ids_collisions = malloc(capacite_ids * sizeof(int));
     if (ids_collisions == NULL) {
         fprintf(stderr, "Erreur : allocation memoire impossible.\n");
         exit(1);
@@ -108,7 +108,7 @@ void recupdonner(StatsAnnee *casetr, int annee, FILE *fichier) {
                 champ[j++] = ligne[i++];
             }
             champ[j] = '\0';
-            long long collision_id = atoll(champ);
+            int collision_id = atoi(champ);
 
             /* On avance jusqu'a la colonne 5 : severity (5 points-virgules depuis apres collision_id) */
             int col = 1;
@@ -128,19 +128,20 @@ void recupdonner(StatsAnnee *casetr, int annee, FILE *fichier) {
             int sev = atoi(champ);
             if (sev >= 1 && sev <= 4) {
                 casetr->victimes_par_severite[sev - 1]++;
-
-                if (nb_ids == capacite_ids) {
-                    capacite_ids *= 2;
-                    long long *nouveau = realloc(ids_collisions, capacite_ids * sizeof(long long));
-                    if (nouveau == NULL) {
-                        free(ids_collisions);
-                        fprintf(stderr, "Erreur : re-allocation memoire impossible.\n");
-                        exit(1);
-                    }
-                    ids_collisions = nouveau;
-                }
-                ids_collisions[nb_ids++] = collision_id;
             }
+
+            /* Enregistre l'accident quelle que soit la gravite (y compris 0) */
+            if (nb_ids == capacite_ids) {
+                capacite_ids *= 2;
+                int *nouveau = realloc(ids_collisions, capacite_ids * sizeof(int));
+                if (nouveau == NULL) {
+                    free(ids_collisions);
+                    fprintf(stderr, "Erreur : re-allocation memoire impossible.\n");
+                    exit(1);
+                }
+                ids_collisions = nouveau;
+            }
+            ids_collisions[nb_ids++] = collision_id;
         }
     }
 
@@ -148,7 +149,7 @@ void recupdonner(StatsAnnee *casetr, int annee, FILE *fichier) {
     free(ids_collisions);
 }
 
-static void afficher_stats_annee(const StatsAnnee *s) {
+void afficher_stats_annee(const StatsAnnee *s) {
     printf("\n=== Statistiques de %d ===\n", s->annee);
     printf("Nombres d'accidents distincts : %d\n", s->nb_accidents);
     printf("  1 - Indemnes       : %d\n", s->victimes_par_severite[0]);
