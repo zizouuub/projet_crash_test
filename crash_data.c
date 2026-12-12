@@ -34,7 +34,7 @@ Accident *rotation_droite(Accident *a) {
     a->equilibre = ea - minimum(ep, 0) + 1;
     pivot->equilibre = maximum(maximum(ea + 2, ea + ep + 2), ep + 1);
     return pivot;
-} 
+}
 
 Accident *equilibrer(Accident *a) {
     // Le sous-arbre est trop haut a droite.
@@ -48,7 +48,7 @@ Accident *equilibrer(Accident *a) {
         return rotation_droite(a);
     }
     return a;
-} 
+}
 
 // On compare les cles composees de l'annee et de l'identifiant.
 int comparer_cle(int annee, int id, Accident *a) {
@@ -100,12 +100,12 @@ void ajouter_victime(Accident *a, Donnee d, char *id_vehicule) {
     } else {
         p->age = d.annee - d.annee_naissance;
     }
-    
+
     p->genre = d.genre; p->gravite = d.gravite; p->type = d.type_usager;
     // Insertion de la victime en tete de liste.
     p->suivant = v->victimes;
     v->victimes = p;
-} 
+}
 
 
 Accident *inserer_accident(Accident *a, Donnee d, char *id_vehicule, int *h) {
@@ -142,7 +142,7 @@ Accident *inserer_accident(Accident *a, Donnee d, char *id_vehicule, int *h) {
         else *h = 1;
     }
     return a;
-} 
+}
 
 Accident *chercher(Accident *a, int annee, int id) {
     int c;
@@ -152,7 +152,7 @@ Accident *chercher(Accident *a, int annee, int id) {
     if (c == 0) return a;
     if (c < 0) return chercher(a->gauche, annee, id);
     return chercher(a->droite, annee, id);
-} 
+}
 
 
 void afficher_accident(Accident *a) {
@@ -224,37 +224,38 @@ void mode_accident(FILE *fichier) {
     // La premiere ligne contient les noms des colonnes.
     if (fgets(ligne, sizeof(ligne), fichier) == NULL) erreur_crash("fichier vide");
     while (fgets(ligne, sizeof(ligne), fichier) != NULL) {
-        if (ligne[0] == '\n' || ligne[0] == '\r') continue;
-        i = 0;
-        d.annee = entier_crash(ligne, &i, ';');
-        d.id_accident = entier_crash(ligne, &i, ';');
-        // Le vehicule est une chaine (A01 par exemple), pas un entier.
-        j = 0;
-        while (ligne[i] != ';' && ligne[i] != '\0' && ligne[i] != '\n') {
-            if (j == 63) erreur_crash("identifiant vehicule trop long");
-            id_vehicule[j] = ligne[i];
-            j++; i++;
+        if (ligne[0] != '\n' && ligne[0] != '\r') {
+            i = 0;
+            d.annee = entier_crash(ligne, &i, ';');
+            d.id_accident = entier_crash(ligne, &i, ';');
+            // Le vehicule est une chaine (A01 par exemple), pas un entier.
+            j = 0;
+            while (ligne[i] != ';' && ligne[i] != '\0' && ligne[i] != '\n') {
+                if (j == 63) erreur_crash("identifiant vehicule trop long");
+                id_vehicule[j] = ligne[i];
+                j++; i++;
+            }
+            if (ligne[i] != ';' || j == 0) erreur_crash("vehicule incorrect");
+            id_vehicule[j] = '\0';
+            i++;
+            // L'identifiant du vehicule est conserve dans id_vehicule.
+            d.id_vehicule = 0;
+            d.place = entier_crash(ligne, &i, ';');
+            d.type_usager = entier_crash(ligne, &i, ';');
+            d.gravite = entier_crash(ligne, &i, ';');
+            d.genre = entier_crash(ligne, &i, ';');
+            d.annee_naissance = entier_crash(ligne, &i, ';');
+            d.motif = entier_crash(ligne, &i, '\0');
+            if (d.annee < 2005 || d.annee > 2024 || d.id_accident <= 0)
+                erreur_crash("annee ou accident incorrect");
+            // Le code 0 est present dans le CSV pour les valeurs inconnues.
+            if (d.type_usager < 0 || d.type_usager > 3)
+                erreur_crash("type usager incorrect");
+            if (d.gravite < 0 || d.gravite > 4)
+                erreur_crash("gravite incorrecte");
+            // On ajoute les donnees de la ligne dans l'AVL.
+            racine = inserer_accident(racine, d, id_vehicule, &h);
         }
-        if (ligne[i] != ';' || j == 0) erreur_crash("vehicule incorrect");
-        id_vehicule[j] = '\0';
-        i++;
-        // L'identifiant du vehicule est conserve dans id_vehicule.
-        d.id_vehicule = 0;
-        d.place = entier_crash(ligne, &i, ';');
-        d.type_usager = entier_crash(ligne, &i, ';');
-        d.gravite = entier_crash(ligne, &i, ';');
-        d.genre = entier_crash(ligne, &i, ';');
-        d.annee_naissance = entier_crash(ligne, &i, ';');
-        d.motif = entier_crash(ligne, &i, '\0');
-        if (d.annee < 2005 || d.annee > 2024 || d.id_accident <= 0)
-            erreur_crash("annee ou accident incorrect");
-        // Le code 0 est present dans le CSV pour les valeurs inconnues.
-        if (d.type_usager < 0 || d.type_usager > 3)
-            erreur_crash("type usager incorrect");
-        if (d.gravite < 0 || d.gravite > 4)
-            erreur_crash("gravite incorrecte");
-        // On ajoute les donnees de la ligne dans l'AVL.
-        racine = inserer_accident(racine, d, id_vehicule, &h);
     }
 
 // On peut rechercher plusieurs accidents sans relire le fichier.
@@ -267,48 +268,48 @@ void mode_accident(FILE *fichier) {
         if (i == 255) {
             while ((c = getchar()) != '\n' && c != EOF) { }
             printf("Erreur : saisie trop longue\n");
-            continue;
+        } else {
+            // On accepte uniquement un entier de neuf chiffres au maximum.
+            i = 0;
+            if (ligne[i] == '-') i++;
+            j = i;
+            while (ligne[i] >= '0' && ligne[i] <= '9') i++;
+            if (i == j || i - j > 9 || sscanf(ligne, "%d %c", &annee, &reste) != 1) {
+                printf("Erreur : entier attendu\n");
+            } else {
+                if (annee == 0) break;
+                // On redemande une annee si elle est incorrecte.
+                if (annee < 2005 || annee > 2024) {
+                    printf("Erreur : annee incorrecte\n");
+                } else {
+                    printf("Identifiant de l'accident : ");
+                    if (fgets(ligne, sizeof(ligne), stdin) == NULL) break;
+                    // On refuse une saisie trop longue et on vide le reste de la ligne.
+                    i = 0;
+                    while (ligne[i] != '\0' && ligne[i] != '\n') i++;
+                    if (i == 255) {
+                        while ((c = getchar()) != '\n' && c != EOF) { }
+                        printf("Erreur : saisie trop longue\n");
+                    } else {
+                        // On accepte uniquement un entier de neuf chiffres au maximum.
+                        i = 0;
+                        if (ligne[i] == '-') i++;
+                        j = i;
+                        while (ligne[i] >= '0' && ligne[i] <= '9') i++;
+                        if (i == j || i - j > 9 || sscanf(ligne, "%d %c", &id, &reste) != 1) {
+                            printf("Erreur : entier attendu\n");
+                        } else {
+                            // On recommence la recherche si l'identifiant est incorrect.
+                            if (id <= 0) {
+                                printf("Erreur : identifiant incorrect\n");
+                            } else {
+                                afficher_accident(chercher(racine, annee, id));
+                            }
+                        }
+                    }
+                }
+            }
         }
-        // On accepte uniquement un entier de neuf chiffres au maximum.
-        i = 0;
-        if (ligne[i] == '-') i++;
-        j = i;
-        while (ligne[i] >= '0' && ligne[i] <= '9') i++;
-        if (i == j || i - j > 9 || sscanf(ligne, "%d %c", &annee, &reste) != 1) {
-            printf("Erreur : entier attendu\n");
-            continue;
-        }
-        if (annee == 0) break;
-        // On redemande une annee si elle est incorrecte.
-        if (annee < 2005 || annee > 2024) {
-            printf("Erreur : annee incorrecte\n");
-            continue;
-        }
-        printf("Identifiant de l'accident : ");
-        if (fgets(ligne, sizeof(ligne), stdin) == NULL) break;
-        // On refuse une saisie trop longue et on vide le reste de la ligne.
-        i = 0;
-        while (ligne[i] != '\0' && ligne[i] != '\n') i++;
-        if (i == 255) {
-            while ((c = getchar()) != '\n' && c != EOF) { }
-            printf("Erreur : saisie trop longue\n");
-            continue;
-        }
-        // On accepte uniquement un entier de neuf chiffres au maximum.
-        i = 0;
-        if (ligne[i] == '-') i++;
-        j = i;
-        while (ligne[i] >= '0' && ligne[i] <= '9') i++;
-        if (i == j || i - j > 9 || sscanf(ligne, "%d %c", &id, &reste) != 1) {
-            printf("Erreur : entier attendu\n");
-            continue;
-        }
-        // On recommence la recherche si l'identifiant est incorrect.
-        if (id <= 0) {
-            printf("Erreur : identifiant incorrect\n");
-            continue;
-        }
-        afficher_accident(chercher(racine, annee, id));
     } while (annee != 0);
     // On libere tout l'arbre avant de quitter.
     liberer_accidents(racine);
