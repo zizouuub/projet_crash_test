@@ -1,27 +1,31 @@
 #include "year_data.h"
 
 /* Vide le reste de la ligne pour eviter qu'un caractere gene la lecture suivante */
-void vide_inutile(void) {
+void vide_inutile() {
     int c;
     /* Lit et ignore chaque caractere jusqu'au retour a la ligne ou la fin du flux (EOF) */
     while ((c = getchar()) != '\n' && c != EOF) {
     }
 }
 
-int recupanne(void) {
+int recupanne() {
     int tmp = 0;
-    int valide = 1; /* Vaut 1 tant que la saisie n'est pas valide, 0 une fois acceptee */
+    int valide = 1;
 
     while (valide != 0) {
         printf("\nEntrez une annee (2005 - 2024) ou 0 pour quitter : ");
+        int res = scanf("%d", &tmp);
 
-        if (scanf("%d", &tmp) != 1) {
+        if (res == EOF) {
+            printf("\nFin de saisie detectee (EOF).\n");
+            return 0;
+        }
+
+        if (res != 1) {
             printf("Saisie invalide : entrez un nombre entier.\n");
             vide_inutile();
         } else {
-            vide_inutile(); /* Nettoie ce qui pourrait rester apres le nombre (ex: espaces ou lettres) */
-
-
+            vide_inutile();
             if (tmp == 0 || (tmp >= 2005 && tmp <= 2024)) {
                 valide = 0;
             } else {
