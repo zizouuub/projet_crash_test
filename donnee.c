@@ -26,18 +26,18 @@ int lire_entier() {
 
 int lire_donnee(FILE *fichier, Donnee *d) {
     char ligne[250];
-    char vehicule[64];
+    char vehicule[60];
     int nb_lus = 0;
     while (fgets(ligne, 250, fichier) != NULL) {
         if (ligne[0] != '\n' && ligne[0] != '\r' && ligne[0] != '\0') {
-            nb_lus = sscanf(ligne, "%d;%d;%[^;];%d;%d;%d;%d;%d;%d", &d->annee, &d->id_accident,
-                            vehicule, &d->place, &d->type_usager, &d->gravite, &d->genre, &d->annee_naissance,  &d->motif);
+            nb_lus = sscanf(ligne, "%d;%d;%59[^;];%d;%d;%d;%d;%d;%d", &d->annee, &d->id_accident,
+                            vehicule, &d->place, &d->type_usager, &d->gravite, &d->genre, &d->annee_naissance,  &d->motif); //59 caractères max + '\0'
             if (nb_lus == 9) {
                 d->id_vehicule = atoi(vehicule);
                 return 1;
             } else {
                 printf("Erreur : ligne CSV\n");
-                return 0;
+                exit(1);
             }
         }
     }
