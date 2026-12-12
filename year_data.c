@@ -10,22 +10,24 @@ static void vide_inutile(void) {
 /* Lit une annee entre 2005 et 2024, ou 0 pour quitter (sans recursivite) */
 int recupanne(void) {
     int tmp = 0;
+    int valide = 1;
 
-    while (1) {
+    while (valide != 0) {
         printf("\nEntrez une annee (2005 - 2024) ou 0 pour quitter : ");
         if (scanf("%d", &tmp) != 1) {
             printf("Saisie invalide : entrez un nombre entier.\n");
             vide_inutile();
-            continue;
+        } else {
+            vide_inutile();
+            if (tmp == 0 || (tmp >= 2005 && tmp <= 2024)) {
+                valide = 0;
+            } else {
+                printf("Annee hors plage (2005 - 2024). Recommencez.\n");
+            }
         }
-        vide_inutile();
-
-        if (tmp == 0 || (tmp >= 2005 && tmp <= 2024)) {
-            return tmp;
-        }
-
-        printf("Annee hors plage (2005 - 2024). Recommencez.\n");
     }
+
+    return tmp;
 }
 
 /* Fonction de comparaison pour qsort */
@@ -172,20 +174,19 @@ void executer_year_data(FILE *fichier) {
         }
     }
 
-    while (1) {
+    int fin = 1;
+    while (fin != 0) {
         int annee = recupanne();
         if (annee == 0) {
             printf("Fin du mode YEAR_DATA.\n");
-            break;
+            fin = 0;
+        } else {
+            int idx = annee - 2005;
+            if (deja_chargee[idx] == 0) {
+                recupdonner(&stats[idx], annee, fichier);
+                deja_chargee[idx] = 1;
+            }
+            afficher_stats_annee(&stats[idx]);
         }
-
-        int idx = annee - 2005;
-        if (!deja_chargee[idx]) {
-            recupdonner(&stats[idx], annee, fichier);
-            deja_chargee[idx] = 1;
-        }
-
-        afficher_stats_annee(&stats[idx]);
     }
 }
-
