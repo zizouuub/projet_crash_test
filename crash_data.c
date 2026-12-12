@@ -48,7 +48,6 @@ Accident *equilibrer(Accident *a) {
     }
     return a;
 } 
-
 // Les deux champs forment ensemble la cle de recherche.
 int comparer_cle(int annee, int id, Accident *a) {
     if (annee < a->annee || (annee == a->annee && id < a->id)) return -1;
@@ -102,8 +101,6 @@ void ajouter_victime(Accident *a, Donnee d, char *id_vehicule) {
     v->victimes = p;
 } 
 
-
-
 Accident *inserer_accident(Accident *a, Donnee d, char *id_vehicule, int *h) {
     int comparaison;
     if (a == NULL) {
@@ -120,6 +117,7 @@ Accident *inserer_accident(Accident *a, Donnee d, char *id_vehicule, int *h) {
         *h = 1;
         return a;
     }
+
 
 // On descend a gauche ou a droite selon la cle.
     comparaison = comparer_cle(d.annee, d.id_accident, a);
@@ -163,7 +161,6 @@ void afficher_accident(Accident *a) {
         }
     }
 }
-
 void liberer_accidents(Accident *a) {
     Vehicule *v, *suivant;
     Victime *p, *q;
@@ -246,7 +243,6 @@ void mode_accident(FILE *fichier) {
         // On ajoute les donnees de la ligne dans l'AVL.
         racine = inserer_accident(racine, d, id_vehicule, &h);
     }
-
 // On peut rechercher plusieurs accidents sans relire le fichier.
     do {
         printf("\nAnnee (2005-2024), 0 pour quitter : ");
@@ -254,12 +250,20 @@ void mode_accident(FILE *fichier) {
         i = 0;
         annee = entier_crash(ligne, &i, '\0');
         if (annee == 0) break;
-        if (annee < 2005 || annee > 2024) erreur_crash("annee incorrecte");
+        // On redemande une annee si elle est incorrecte.
+        if (annee < 2005 || annee > 2024) {
+            printf("Erreur : annee incorrecte\n");
+            continue;
+        }
         printf("Identifiant de l'accident : ");
         if (fgets(ligne, sizeof(ligne), stdin) == NULL) break;
         i = 0;
         id = entier_crash(ligne, &i, '\0');
-        if (id <= 0) erreur_crash("identifiant incorrect");
+        // On recommence la recherche si l'identifiant est incorrect.
+        if (id <= 0) {
+            printf("Erreur : identifiant incorrect\n");
+            continue;
+        }
         afficher_accident(chercher(racine, annee, id));
     } while (annee != 0);
     // On libere tout l'arbre avant de quitter.
