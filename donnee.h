@@ -1,5 +1,4 @@
 #ifndef DONNEE_H
-#ifndef DONNEE_H
 #define DONNEE_H
 
 #include <stdio.h>
