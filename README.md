@@ -23,7 +23,7 @@ Depuis la racine du projet sous Linux :
 make
 
 
-Pour nettoyer les fichiers objets et l'exécutable généré :
+Pour nettoyer les fichiers objets et l'exécutable généré ( a lancé apres la din de l'execution du programme) :
 
 make clean
 
