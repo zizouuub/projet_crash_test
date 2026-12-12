@@ -1,4 +1,5 @@
 #include "age_data.h"
+
 ChainonAge *creer_maillon_age(int age) {
     ChainonAge *new = malloc(sizeof(ChainonAge));
     if (new == NULL) {
@@ -18,6 +19,9 @@ ChainonAge *creer_maillon_age(int age) {
     new->femme_conducteur = 0;
     new->femme_passager = 0;
     new->femme_pieton = 0;
+    new->autre_conducteur = 0;
+    new->autre_passager = 0;
+    new->autre_pieton = 0;
     new->suiv = NULL;
     return new;
 }
@@ -50,8 +54,15 @@ void mise_a_jour(ChainonAge *m, int user_type, int gender) {
         }else if (user_type == 3){
             m->femme_pieton++;
         }
-    } else {
+    } else if (gender == 3) {
         m->autre_genre++;
+        if (user_type == 1) {
+            m->autre_conducteur++;
+        } else if (user_type == 2) {
+            m->autre_passager++;
+        } else if (user_type == 3) {
+            m->autre_pieton++;
+        }
     }
 }
 
@@ -111,6 +122,13 @@ int valeur_filtre(ChainonAge *m, int filtre_type, int filtre_genre) {
         }return m->femme;
     }
     if (filtre_genre == 3) {
+        if (filtre_type == 1) {
+            return m->autre_conducteur;
+        } else if (filtre_type == 2) {
+            return m->autre_passager;
+        } else if (filtre_type == 3) {
+            return m->autre_pieton;
+        }
         return m->autre_genre;
     }
     if (filtre_type == 1){
@@ -222,17 +240,3 @@ void mode_age(FILE *fichier) {
     } while (choix != 0);
     liberer_liste_age(liste);
 } 
-
-
-
-
-int main() {
-    FILE *fichier = fopen("cy_crash_tech_small_shuffled.csv", "r");
-    if (fichier == NULL) {
-        printf("Erreur : impossible d'ouvrir le fichier.\n");
-        return 1;
-    }
-    mode_age(fichier);
-    fclose(fichier);
-    return 0;
-}
