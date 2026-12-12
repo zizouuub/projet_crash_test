@@ -310,7 +310,7 @@ void mode_accident(FILE *fichier) {
                 }
             }
         }
-    } while (annee != 0);
+    } while (1);
     // On libere tout l'arbre avant de quitter.
     liberer_accidents(racine);
 }
