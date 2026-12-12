@@ -4,6 +4,7 @@ ChainonAge *creer_maillon_age(int age) {
     ChainonAge *new = malloc(sizeof(ChainonAge));
     if (new == NULL) {
         exit(1);
+        printf("Erreur : allocation memoire impossible.\n");
     }
     new->age = age;
     new->total = 0;
