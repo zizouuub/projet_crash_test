@@ -13,5 +13,6 @@ typedef struct {
 
 int recupanne(void);
 void recupdonner(StatsAnnee *casetr, int annee, FILE *fichier);
+void executer_year_data(FILE *fichier);
 
 #endif
