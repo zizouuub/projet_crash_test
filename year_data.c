@@ -5,7 +5,7 @@ void vide_inutile(void) {
     int c;
     while ((c = getchar()) != '\n' && c != EOF) {
     }
-}
+}/* Enleve les caracteres restants jusqu'a la fin de ligne ou EOF */
 
 /* Lit une annee entre 2005 et 2024, ou 0 pour quitter */
 int recupanne(void) {
@@ -83,7 +83,8 @@ void recupdonner(StatsAnnee *casetr, int annee, FILE *fichier) {
     /* On saute la premiere ligne (en-tetes) */
     if (fgets(ligne, sizeof(ligne), fichier) == NULL) {
         free(ids_collisions);
-        return;
+        printf(" Fichier vide ou illisible.\n");
+        exit(2);
     }
 
     while (fgets(ligne, sizeof(ligne), fichier) != NULL) {
