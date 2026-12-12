@@ -1,8 +1,8 @@
-🚑 Crash Tech — Analyse des accidents de la route en France (2005–2024)
+Analyse des accidents de la route en France (2005–2024)
 
 Programme en C conçu pour filtrer, stocker et analyser des données réelles d'accidents de la route survenus en France entre 2005 et 2024 (données issues de l'Observatoire National de la Sécurité Routière, au format CSV séparé par des points-virgules ;).
 
-🎯 Description du projet
+Description du projet
 
 Le fichier CSV fourni regroupe les informations détaillées d'accidents (chaque ligne correspondant à une victime avec son année, l'identifiant de collision, le véhicule, la localisation/type d'usager, la gravité, le genre, l'année de naissance et le motif de trajet).
 
@@ -14,7 +14,7 @@ AGE_DATA : statistiques par âge des personnes impliquées (type d'usager, genre
 
 CRASH_DATA : recherche d'un accident précis par année et collision_id, via un arbre AVL contenant des listes chaînées de véhicules et de victimes.
 
-🛠️ Compilation et Exécution
+Compilation et Exécution
 
 1. Compilation avec Makefile
 
@@ -37,7 +37,7 @@ Lancez l'exécutable en précisant le mode et le fichier CSV :
 ./crashTech CRASH_DATA data.csv
 
 
-📖 Utilisation des modes
+Utilisation des modes
 
 Mode YEAR_DATA
 
