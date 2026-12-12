@@ -24,6 +24,7 @@ Accident *rotation_gauche(Accident *a) {
     return pivot;
 }
 
+
 Accident *rotation_droite(Accident *a) {
     Accident *pivot = a->gauche;
     int ea = a->equilibre, ep = pivot->equilibre;
@@ -48,6 +49,7 @@ Accident *equilibrer(Accident *a) {
     }
     return a;
 } 
+
 // Les deux champs forment ensemble la cle de recherche.
 int comparer_cle(int annee, int id, Accident *a) {
     if (annee < a->annee || (annee == a->annee && id < a->id)) return -1;
@@ -101,6 +103,7 @@ void ajouter_victime(Accident *a, Donnee d, char *id_vehicule) {
     v->victimes = p;
 } 
 
+
 Accident *inserer_accident(Accident *a, Donnee d, char *id_vehicule, int *h) {
     int comparaison;
     if (a == NULL) {
@@ -145,6 +148,7 @@ Accident *chercher(Accident *a, int annee, int id) {
     return chercher(a->droite, annee, id);
 } 
 
+
 void afficher_accident(Accident *a) {
     Vehicule *v;
     Victime *p;
@@ -161,6 +165,8 @@ void afficher_accident(Accident *a) {
         }
     }
 }
+
+
 void liberer_accidents(Accident *a) {
     Vehicule *v, *suivant;
     Victime *p, *q;
@@ -206,7 +212,8 @@ int entier_crash(char ligne[], int *i, char fin) {
 void mode_accident(FILE *fichier) {
     Accident *racine = NULL;
     Donnee d;
-    int h, annee, id, i, j;
+    int h, annee = -1, id, i, j, c;
+    char reste;
     char ligne[256], id_vehicule[64];
     // La premiere ligne contient les noms des colonnes.
     if (fgets(ligne, sizeof(ligne), fichier) == NULL) erreur_crash("fichier vide");
@@ -243,12 +250,28 @@ void mode_accident(FILE *fichier) {
         // On ajoute les donnees de la ligne dans l'AVL.
         racine = inserer_accident(racine, d, id_vehicule, &h);
     }
+
 // On peut rechercher plusieurs accidents sans relire le fichier.
     do {
         printf("\nAnnee (2005-2024), 0 pour quitter : ");
         if (fgets(ligne, sizeof(ligne), stdin) == NULL) break;
+        // On refuse une saisie trop longue et on vide le reste de la ligne.
         i = 0;
-        annee = entier_crash(ligne, &i, '\0');
+        while (ligne[i] != '\0' && ligne[i] != '\n') i++;
+        if (i == 255) {
+            while ((c = getchar()) != '\n' && c != EOF) { }
+            printf("Erreur : saisie trop longue\n");
+            continue;
+        }
+        // On accepte uniquement un entier de neuf chiffres au maximum.
+        i = 0;
+        if (ligne[i] == '-') i++;
+        j = i;
+        while (ligne[i] >= '0' && ligne[i] <= '9') i++;
+        if (i == j || i - j > 9 || sscanf(ligne, "%d %c", &annee, &reste) != 1) {
+            printf("Erreur : entier attendu\n");
+            continue;
+        }
         if (annee == 0) break;
         // On redemande une annee si elle est incorrecte.
         if (annee < 2005 || annee > 2024) {
@@ -257,8 +280,23 @@ void mode_accident(FILE *fichier) {
         }
         printf("Identifiant de l'accident : ");
         if (fgets(ligne, sizeof(ligne), stdin) == NULL) break;
+        // On refuse une saisie trop longue et on vide le reste de la ligne.
         i = 0;
-        id = entier_crash(ligne, &i, '\0');
+        while (ligne[i] != '\0' && ligne[i] != '\n') i++;
+        if (i == 255) {
+            while ((c = getchar()) != '\n' && c != EOF) { }
+            printf("Erreur : saisie trop longue\n");
+            continue;
+        }
+        // On accepte uniquement un entier de neuf chiffres au maximum.
+        i = 0;
+        if (ligne[i] == '-') i++;
+        j = i;
+        while (ligne[i] >= '0' && ligne[i] <= '9') i++;
+        if (i == j || i - j > 9 || sscanf(ligne, "%d %c", &id, &reste) != 1) {
+            printf("Erreur : entier attendu\n");
+            continue;
+        }
         // On recommence la recherche si l'identifiant est incorrect.
         if (id <= 0) {
             printf("Erreur : identifiant incorrect\n");
