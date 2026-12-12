@@ -1,5 +1,4 @@
 #include "age_data.h"
-
 ChainonAge *creer_maillon_age(int age) {
     ChainonAge *new = malloc(sizeof(ChainonAge));
     if (new == NULL) {
@@ -54,7 +53,7 @@ void mise_a_jour(ChainonAge *m, int user_type, int gender) {
         }else if (user_type == 3){
             m->femme_pieton++;
         }
-    } else if (gender == 3) {
+    } else {
         m->autre_genre++;
         if (user_type == 1) {
             m->autre_conducteur++;
@@ -240,3 +239,4 @@ void mode_age(FILE *fichier) {
     } while (choix != 0);
     liberer_liste_age(liste);
 } 
+
