@@ -22,7 +22,7 @@ int recupanne(void) {
             if (tmp == 0 || (tmp >= 2005 && tmp <= 2024)) {
                 valide = 0;
             } else {
-                printf("Annee hors plage (2005 - 2024). Recommencez.\n");
+                printf("Annee invalide (2005 - 2024). Recommencez.\n");
             }
         }
     }
@@ -149,8 +149,8 @@ void recupdonner(StatsAnnee *casetr, int annee, FILE *fichier) {
 }
 
 static void afficher_stats_annee(const StatsAnnee *s) {
-    printf("\n=== Statistiques annee %d ===\n", s->annee);
-    printf("Accidents distincts : %d\n", s->nb_accidents);
+    printf("\n=== Statistiques de %d ===\n", s->annee);
+    printf("Nombres d'accidents distincts : %d\n", s->nb_accidents);
     printf("  1 - Indemnes       : %d\n", s->victimes_par_severite[0]);
     printf("  2 - Tues           : %d\n", s->victimes_par_severite[1]);
     printf("  3 - Blesses graves : %d\n", s->victimes_par_severite[2]);
