@@ -1,24 +1,27 @@
 #include "year_data.h"
 
-/* Vide le reste de la ligne sur stdin apres un scanf ou une mauvaise saisie */
+/* Vide le reste de la ligne pour eviter qu'un caractere gene la lecture suivante */
 void vide_inutile(void) {
     int c;
+    /* Lit et ignore chaque caractere jusqu'au retour a la ligne ou la fin du flux (EOF) */
     while ((c = getchar()) != '\n' && c != EOF) {
     }
-}/* Enleve les caracteres restants jusqu'a la fin de ligne ou EOF */
+}
 
-/* Lit une annee entre 2005 et 2024, ou 0 pour quitter */
 int recupanne(void) {
     int tmp = 0;
-    int valide = 1;
+    int valide = 1; /* Vaut 1 tant que la saisie n'est pas valide, 0 une fois acceptee */
 
     while (valide != 0) {
         printf("\nEntrez une annee (2005 - 2024) ou 0 pour quitter : ");
+
         if (scanf("%d", &tmp) != 1) {
             printf("Saisie invalide : entrez un nombre entier.\n");
             vide_inutile();
         } else {
-            vide_inutile();
+            vide_inutile(); /* Nettoie ce qui pourrait rester apres le nombre (ex: espaces ou lettres) */
+
+
             if (tmp == 0 || (tmp >= 2005 && tmp <= 2024)) {
                 valide = 0;
             } else {
@@ -30,28 +33,37 @@ int recupanne(void) {
     return tmp;
 }
 
-/* Fonction de comparaison pour qsort */
+/* Fonction de comparaison utilisee par qsort pour trier deux entiers (int) par ordre croissant */
 int comparer_ids(const void *a, const void *b) {
+    /* transforme les pointeurs en pointeurs vers int, puis lit les valeurs */
     int va = *(const int *)a;
     int vb = *(const int *)b;
+
     if (va < vb) return -1;
     if (va > vb) return 1;
     return 0;
 }
 
-/* Compte le nombre de valeurs distinctes dans un tableau trie */
+/* Trie un tableau d'identifiants et retourne le nombre de valeurs distinctes */
 int compter_uniques(int *ids, int n) {
+
     if (n <= 0) {
         return 0;
     }
+
+    /* Trie le tableau sur place afin que les identifiants identiques soient cote a cote */
     qsort(ids, n, sizeof(int), comparer_ids);
 
+    /* Le premier element compte deja pour 1 valeur unique */
     int uniques = 1;
+
+    /* Compare chaque element au precedent : s'il differe, c'est un nouvel identifiant */
     for (int i = 1; i < n; i++) {
         if (ids[i] != ids[i - 1]) {
             uniques++;
         }
     }
+
     return uniques;
 }
 
@@ -70,7 +82,8 @@ void recupdonner(StatsAnnee *casetr, int annee, FILE *fichier) {
     char ligne[2000];
     char champ[2000];
 
-    int capacite_ids = 1024;
+    /* Tableau dynamique pour stocker tous les collision_id rencontres sur l'annee */
+    int capacite_ids = 2000;
     int nb_ids = 0;
     int *ids_collisions = malloc(capacite_ids * sizeof(int));
     if (ids_collisions == NULL) {
@@ -80,25 +93,25 @@ void recupdonner(StatsAnnee *casetr, int annee, FILE *fichier) {
 
     rewind(fichier);
 
-    /* On saute la premiere ligne (en-tetes) */
+    /* Lit et ignore la premiere ligne qui contient les noms des colonnes */
     if (fgets(ligne, sizeof(ligne), fichier) == NULL) {
         free(ids_collisions);
         printf(" Fichier vide ou illisible.\n");
         exit(2);
     }
 
+    /* Lit le fichier ligne par ligne jusqu'a la fin */
     while (fgets(ligne, sizeof(ligne), fichier) != NULL) {
-        int i = 0;
-        int j = 0;
+        int i = 0; /* Position de la ligne */
+        int j = 0; /* Position du champ */
 
-        /* Colonne 0 : year */
         while (ligne[i] != '\0' && ligne[i] != ';' && j < 31) {
             champ[j++] = ligne[i++];
         }
-        champ[j] = '\0';
+        champ[j] = '\0'; /* Termine la chaine de caracteres */
 
         if (atoi(champ) == annee) {
-            /* Avance jusqu'au ';' qui suit la colonne 0 */
+            /* Consomme le point-virgule qui suit l'annee */
             if (ligne[i] == ';') {
                 i++;
             }
@@ -111,8 +124,7 @@ void recupdonner(StatsAnnee *casetr, int annee, FILE *fichier) {
             champ[j] = '\0';
             int collision_id = atoi(champ);
 
-
-            /* Passe les colonnes 2, 3, 4 pour arriver au debut de la colonne 5 (severity) */
+            /*Avance jusqu'a la colonne 5 : severité*/
             int col = 1;
             while (ligne[i] != '\0' && col < 5) {
                 if (ligne[i] == ';') {
@@ -121,7 +133,7 @@ void recupdonner(StatsAnnee *casetr, int annee, FILE *fichier) {
                 i++;
             }
 
-            /* Colonne 5 : severity */
+            /*Colonne 5 : severity et s'arrete sur ';', fin de chaine, ou fin de ligne (\n ou \r) */
             j = 0;
             while (ligne[i] != '\0' && ligne[i] != ';' && ligne[i] != '\n' && ligne[i] != '\r' && j < 31) {
                 champ[j++] = ligne[i++];
@@ -129,14 +141,14 @@ void recupdonner(StatsAnnee *casetr, int annee, FILE *fichier) {
             champ[j] = '\0';
 
             int sev = atoi(champ);
-            /*printf(" annee=%d id=%d sev=%d\n", annee, collision_id, sev);*/
             if (sev >= 1 && sev <= 4) {
                 casetr->victimes_par_severite[sev - 1]++;
             }
 
-            /* Enregistre l'accident quelle que soit la gravite (y compris 0) */
+            /* Ajoute collision_id meme si la severite vaut 0 :
+             * chaque ligne represente un usager implique dans un accident */
             if (nb_ids == capacite_ids) {
-                capacite_ids *= 2;
+                capacite_ids *= 2; /* Double la capacite quand le tableau est plein */
                 int *nouveau = realloc(ids_collisions, capacite_ids * sizeof(int));
                 if (nouveau == NULL) {
                     free(ids_collisions);
@@ -149,7 +161,9 @@ void recupdonner(StatsAnnee *casetr, int annee, FILE *fichier) {
         }
     }
 
+    /* Calcule le nombre d'accidents distincts a partir de tous les collision_id collectes */
     casetr->nb_accidents = compter_uniques(ids_collisions, nb_ids);
+
     free(ids_collisions);
 }
 
@@ -162,6 +176,7 @@ void afficher_stats_annee(const StatsAnnee *s) {
     printf("  4 - Blesses legers : %d\n", s->victimes_par_severite[3]);
 }
 
+/* Boucle principale du mode YEAR_DATA : demande une annee, charge les stats si besoin, et les affiche */
 void executer_year_data(FILE *fichier) {
     if (fichier == NULL) {
         fprintf(stderr, "Erreur : fichier invalide dans executer_year_data.\n");
@@ -169,7 +184,7 @@ void executer_year_data(FILE *fichier) {
     }
 
     StatsAnnee stats[20];
-    int deja_chargee[20] = {0};
+    int deja_chargee[20] = {0}; /* Evite de relire tout le CSV si l'utilisateur redemande la meme annee */
 
     for (int k = 0; k < 20; k++) {
         stats[k].annee = 2005 + k;
@@ -187,10 +202,12 @@ void executer_year_data(FILE *fichier) {
             fin = 0;
         } else {
             int idx = annee - 2005;
+
             if (deja_chargee[idx] == 0) {
                 recupdonner(&stats[idx], annee, fichier);
                 deja_chargee[idx] = 1;
             }
+
             afficher_stats_annee(&stats[idx]);
         }
     }
