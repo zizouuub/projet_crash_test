@@ -67,8 +67,8 @@ void recupdonner(StatsAnnee *casetr, int annee, FILE *fichier) {
         casetr->victimes_par_severite[k] = 0;
     }
 
-    char ligne[256];
-    char champ[32];
+    char ligne[2000];
+    char champ[2000];
 
     int capacite_ids = 1024;
     int nb_ids = 0;
@@ -110,7 +110,8 @@ void recupdonner(StatsAnnee *casetr, int annee, FILE *fichier) {
             champ[j] = '\0';
             int collision_id = atoi(champ);
 
-            /* On avance jusqu'a la colonne 5 : severity (5 points-virgules depuis apres collision_id) */
+
+            /* Passe les colonnes 2, 3, 4 pour arriver au debut de la colonne 5 (severity) */
             int col = 1;
             while (ligne[i] != '\0' && col < 5) {
                 if (ligne[i] == ';') {
@@ -119,6 +120,7 @@ void recupdonner(StatsAnnee *casetr, int annee, FILE *fichier) {
                 i++;
             }
 
+            /* Colonne 5 : severity */
             j = 0;
             while (ligne[i] != '\0' && ligne[i] != ';' && ligne[i] != '\n' && ligne[i] != '\r' && j < 31) {
                 champ[j++] = ligne[i++];
@@ -126,6 +128,7 @@ void recupdonner(StatsAnnee *casetr, int annee, FILE *fichier) {
             champ[j] = '\0';
 
             int sev = atoi(champ);
+            /*printf(" annee=%d id=%d sev=%d\n", annee, collision_id, sev);*/
             if (sev >= 1 && sev <= 4) {
                 casetr->victimes_par_severite[sev - 1]++;
             }
@@ -145,7 +148,7 @@ void recupdonner(StatsAnnee *casetr, int annee, FILE *fichier) {
         }
     }
 
-    casetr->nb_accidents = compter_uniques(ids_collisions, (int)nb_ids);
+    casetr->nb_accidents = compter_uniques(ids_collisions, nb_ids);
     free(ids_collisions);
 }
 
