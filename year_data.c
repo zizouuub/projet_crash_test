@@ -57,7 +57,7 @@ int compter_uniques(int *ids, int n) {
 
 void recupdonner(StatsAnnee *casetr, int annee, FILE *fichier) {
     if (casetr == NULL || fichier == NULL) {
-        fprintf(stderr, "Erreur : pointeur nul passe a recupdonner.\n");
+        printf("Erreur : pointeur nul passe a recupdonner.\n");
         exit(5);
     }
 
@@ -74,7 +74,7 @@ void recupdonner(StatsAnnee *casetr, int annee, FILE *fichier) {
     size_t nb_ids = 0;
     int *ids_collisions = malloc(capacite_ids * sizeof(int));
     if (ids_collisions == NULL) {
-        fprintf(stderr, "Erreur : allocation memoire impossible.\n");
+        printf("Erreur : allocation memoire impossible.\n");
         exit(1);
     }
 
