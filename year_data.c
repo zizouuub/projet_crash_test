@@ -44,7 +44,7 @@ int compter_uniques(int *ids, int n) {
     if (n <= 0) {
         return 0;
     }
-    qsort(ids, (size_t)n, sizeof(int), comparer_ids);
+    qsort(ids, n, sizeof(int), comparer_ids);
 
     int uniques = 1;
     for (int i = 1; i < n; i++) {
@@ -70,8 +70,8 @@ void recupdonner(StatsAnnee *casetr, int annee, FILE *fichier) {
     char ligne[256];
     char champ[32];
 
-    size_t capacite_ids = 1024;
-    size_t nb_ids = 0;
+    int capacite_ids = 1024;
+    int nb_ids = 0;
     int *ids_collisions = malloc(capacite_ids * sizeof(int));
     if (ids_collisions == NULL) {
         printf("Erreur : allocation memoire impossible.\n");
